@@ -93,7 +93,7 @@
 
 ひとことで言うと **「ターミナル（黒い画面）で動く、コードも書けるAIアシスタント」** です。チャットAIとの一番の違いは、**実際にあなたのパソコンやクラウド上でファイルを作り、コマンドを実行し、外部サービスを操作できる**こと。だから「文章を書く」だけでなく「投稿する」「データを取ってくる」まで一気にやれます。
 
-- **Claude Code**（Anthropic）: MCP経由で数百の外部ツール・データソースに接続できるエージェント型CLI（✅ [docs](https://code.claude.com/docs/en/mcp)）。
+- **Claude Code**（Anthropic）: MCP経由で数百の外部ツール・データソースに接続できるエージェント型CLI（✅ [docs](https://code.claude.com/docs/)）。
 - **OpenAI Codex**: App / IDE拡張 / CLI / Web の4形態で提供されるコーディングエージェント。MCPクライアントとして外部ツールに接続できる（✅ [docs](https://developers.openai.com/codex/)）。
 
 どちらでも本ガイドの内容は実現できます。「すでにChatGPT課金中ならCodex」「Anthropic課金中ならClaude Code」くらいの感覚で選んで構いません。
@@ -132,7 +132,7 @@ Threads は **公式APIが整っており、自動投稿・返信管理・イン
 3. メディア公開用に **公開HTTPSサーバー（ホスティング）** と、ダッシュボードから招待する **「Threadsテスター」** を用意。
 4. **OAuth 2.0** でアクセストークンを取得。
    - 短期トークン: **1時間**有効
-   - 長期トークン: **60日**有効（`GET /refresh_access_token` で更新。公開プロフィールは更新で90日に延長）
+   - 長期トークン: **60日**有効（`GET /refresh_access_token` で期限前に更新でき、更新するたびにさらに60日延長）
 5. 必要な権限（スコープ）:
    - 全エンドポイントに `threads_basic`
    - 投稿公開には `threads_basic` + `threads_content_publish`
@@ -191,7 +191,7 @@ Instagram は「素材（動画・画像）をAIで作り → 公式APIで公開
 **HeyGen**（[heygen.com](https://www.heygen.com/)）は、台本・写真・スライドを入れると **AIアバターが喋る動画**を自動生成するツールです（✅）。
 
 - リアルなリップシンク（最新エンジン「Avatar IV」）、ボイスクローン、175以上の言語・自動吹き替え・字幕
-- **API あり**（Avatar IV API。Pro/Scaleプランでセルフサーブ・🔶）
+- **API あり**（Avatar IV API。上位プランでセルフサーブ利用・🔶）
 - 価格（✅ [pricing](https://www.heygen.com/pricing)）: Free $0（月3本・各1分・透かし）/ Creator $29 / Pro $49 / Business $149。API従量は1080pで約$4/分という第三者ガイド記載（🔶）
 
 **SNSでの使い所**: 顔出ししたくない人の「中の人」アバターを量産、台本だけで毎日投稿、1本を多言語へ横展開。縦型ショート（〜1分）向き。
@@ -201,7 +201,7 @@ Instagram は「素材（動画・画像）をAIで作り → 公式APIで公開
 3つは似て非なるものです。混同しないよう整理します。
 
 - **Pika**（[pika.art](https://pika.art/)・✅）: 写真/テキストから短尺AI動画＋「Pikaffects」というバズりエフェクトが看板。**アバター特化ではなく動画生成＋エフェクト**。価格 Free / Standard $8 / Pro $28 / Fancy $76（✅）。冒頭3秒のフック作りに強い。
-- **Runway**（[runwayml.com](https://runwayml.com/)・✅）: シネマティックなImage/Text to Video。**現行フラッグシップは Gen-4.5**（依頼にあった「Gen-4」は前世代）。価格 Free / Standard $12 / Pro $28 / Max $76（✅）。実写トーンの本格映像向き。
+- **Runway**（[runwayml.com](https://runwayml.com/)・✅）: シネマティックなImage/Text to Video。**現行フラッグシップは Gen-4.5**（🔶 2026年6月時点。依頼にあった「Gen-4」は前世代）。価格 Free / Standard $12 / Pro $28 / Max $76（✅）。実写トーンの本格映像向き。
 - **Higgsfield**（[higgsfield.ai](https://higgsfield.ai/)・🔶）: **カメラモーション制御＋40以上のバズりプリセット**が特徴。Sora 2・Kling・Veo 3 等を束ねるアグリゲーター型。価格は公式ページが取得できず二次情報間で食い違うため**未確認**（⚠️）。
 
 > 「アバターが喋る動画」= HeyGen、「景色・演出の動くカット」= Runway/Pika/Higgsfield、と覚えると選びやすいです。
@@ -210,7 +210,7 @@ Instagram は「素材（動画・画像）をAIで作り → 公式APIで公開
 
 決まったテンプレに数値や文章だけ差し替えて**動画を大量生成**したいなら、コード型が効きます。
 
-- **Remotion**（[remotion.dev](https://www.remotion.dev/)・✅）: Reactで動画を組み、データ駆動でMP4を量産。**ライセンス注意**: 商用利用可だが **チーム4人以上は有料**（個人〜3人は無料で商用可。Creators $25/席・最大3席）。テロップ/グラフ/ダッシュボードの自動量産に最適。
+- **Remotion**（[remotion.dev](https://www.remotion.dev/)・✅）: Reactで動画を組み、データ駆動でMP4を量産。**ライセンス注意**: 個人・3人以下の企業は無料で商用可、**4人以上のチームは有料**（Creators＝$25/月・席。ほかに従量課金の Automators プランあり・🔶）。テロップ/グラフ/ダッシュボードの自動量産に最適。
 - **HyperFrames**（HeyGen製・🔶）: **HTML/CSS/JSで書くと動画になるOSSレンダラー**。LLM（AIエージェント）がHTMLを生成しやすい点を活かした「エージェント向け動画生成」が狙い。役割はRemotionに近く、入力がReactではなく素のHTMLな点が違い。
   - ⚠️ 元依頼の「Hyperframe（単数）」は、正しくは **HyperFrames**（HeyGen製）を指すと思われます。公式トップの直接確認は未達（複数の二次情報で一致）。同名の無関係製品が存在し得るため文脈に注意。
 
@@ -292,7 +292,7 @@ Instagram/Threadsで集めた見込み客を**LINE公式アカウントに集約
 
 ### 7-2. 導入手順の流れ（要約）
 
-動画のチェックリスト（所要およそ20分・✅ 動画内で明言）:
+動画のチェックリスト（所要およそ20分・✅ 動画内で明言。実際はスキル・環境で変動）:
 
 1. **Cloudflareアカウント作成**（無料）＋ **R2にカード登録**（請求0円・10GB無料）
 2. **LINE公式アカウント作成**（無料・メール/電話認証）
@@ -417,7 +417,7 @@ views上位5投稿の「型（書き出し・長さ・話題）」を分析。
 ### 11-2. 役割を分ける（Subagent / Skill）
 
 - **Subagent**（Claude Code）: 「リサーチ用」「返信文ドラフト用」など、**ツール権限を絞った専門エージェント**を分離。投稿権限はドラフト担当に渡さない、といった設計ができます（✅ [sub-agents](https://code.claude.com/docs/en/sub-agents)）。
-- **Skill**（Claude Code）: 投稿フォーマットや命名規則などの**定型手順を `SKILL.md` に封入**。使う時だけ読み込まれ、毎回同じ品質で再利用できます（✅ [skills](https://code.claude.com/docs/en/skills)）。
+- **Skill**（Claude Code）: 投稿フォーマットや命名規則などの**定型手順を `.claude/skills/<名前>/SKILL.md` に封入**。使う時だけ読み込まれ、毎回同じ品質で再利用できます（✅ [skills](https://code.claude.com/docs/en/skills)）。
 
 ### 11-3. 定期実行（cron）
 
