@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Codex × Claude Code で回す Threads & Instagram 健全AI運用</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy:      #1C3461;
+      --navy-mid:  #2A4A82;
+      --blue:      #5BBCD4;
+      --blue-bg:   rgba(91,188,212,0.10);
+      --blue-mid:  rgba(91,188,212,0.25);
+      --white:     #FFFFFF;
+      --bg:        #F7FAFC;
+      --border:    rgba(28,52,97,0.12);
+      --text:      #1C3461;
+      --text-mid:  #4A6080;
+      --text-sub:  #8098B4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #D8E0EC;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      font-family: 'Noto Sans JP', -apple-system, 'Hiragino Sans', 'Yu Gothic', sans-serif;
+    }
+
+    /* ── Slide ── */
+    .slide {
+      width: 1280px;
+      height: 720px;
+      background: var(--white);
+      position: relative;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 68px 80px 76px;
+      overflow: hidden;
+    }
+    .slide.active { display: flex; }
+
+    /* Top gradient bar */
+    .slide::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--navy) 0%, var(--blue) 100%);
+    }
+
+    /* ── Kawaru logo (top-right) ── */
+    .logo {
+      position: absolute;
+      top: 16px; right: 40px;
+      z-index: 10;
+    }
+
+    /* ── Slide number ── */
+    .sno {
+      position: absolute;
+      bottom: 20px; right: 42px;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    /* ── Typography ── */
+    .eyebrow {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--blue);
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .slide-title {
+      font-size: 50px;
+      font-weight: 900;
+      color: var(--navy);
+      line-height: 1.2;
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .slide-title.sm { font-size: 40px; }
+    .slide-title.xs { font-size: 33px; text-align: left; margin-bottom: 22px; }
+    .slide-sub {
+      font-size: 23px;
+      font-weight: 700;
+      color: var(--blue);
+      text-align: center;
+      margin-bottom: 26px;
+    }
+    .hl      { color: var(--blue); }
+    .hl-navy { color: var(--navy); }
+
+    /* ── Separator ── */
+    .sep {
+      width: 52px; height: 3px;
+      background: linear-gradient(90deg, var(--navy), var(--blue));
+      border-radius: 2px;
+      margin: 16px auto;
+    }
+
+    /* ── Bullet list ── */
+    .bullet-list { list-style: none; width: 100%; max-width: 880px; }
+    .bullet-list li {
+      font-size: 29px;
+      font-weight: 700;
+      color: var(--navy);
+      padding: 16px 0 16px 44px;
+      position: relative;
+      border-bottom: 1px solid var(--border);
+    }
+    .bullet-list li::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 50%;
+      transform: translateY(-50%);
+      width: 22px; height: 3px;
+      background: var(--blue);
+      border-radius: 2px;
+    }
+
+    /* ── Check list ── */
+    .check-list { list-style: none; width: 100%; max-width: 860px; }
+    .check-list li {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--navy);
+      padding: 14px 0 14px 52px;
+      position: relative;
+      border-bottom: 1px solid var(--border);
+    }
+    .check-list li::before {
+      content: '✔';
+      position: absolute;
+      left: 0;
+      color: var(--blue);
+      font-size: 22px;
+      top: 14px;
+    }
+
+    /* ── X list (禁止) ── */
+    .x-list { list-style: none; width: 100%; }
+    .x-list li {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--navy);
+      padding: 11px 0 11px 38px;
+      position: relative;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .x-list li::before {
+      content: '✕';
+      position: absolute;
+      left: 6px;
+      color: #C0506A;
+      font-size: 18px;
+      top: 11px;
+    }
+    .ok-list { list-style: none; width: 100%; }
+    .ok-list li {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--navy);
+      padding: 11px 0 11px 38px;
+      position: relative;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .ok-list li::before {
+      content: '✔';
+      position: absolute;
+      left: 6px;
+      color: var(--blue);
+      font-size: 18px;
+      top: 11px;
+    }
+
+    /* ── Layouts ── */
+    .two-col   { display: grid; grid-template-columns: 1fr 1fr;     gap: 22px; width: 100%; }
+    .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; width: 100%; }
+
+    /* ── Card ── */
+    .card {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 26px 22px;
+      text-align: center;
+    }
+    .card.accent { border-color: var(--blue); border-width: 2px; background: var(--white); }
+    .card-num   { font-size: 44px; font-weight: 900; color: var(--navy); }
+    .card-unit  { font-size: 14px; color: var(--text-sub); }
+    .card-label { font-size: 18px; font-weight: 700; color: var(--navy); margin-top: 6px; }
+
+    /* ── Step list ── */
+    .step-list { list-style: none; width: 100%; }
+    .step-list li {
+      font-size: 21px;
+      font-weight: 600;
+      color: var(--navy);
+      padding: 13px 16px 13px 54px;
+      position: relative;
+      margin-bottom: 9px;
+      background: var(--blue-bg);
+      border-left: 3px solid var(--blue);
+      border-radius: 4px;
+    }
+    .step-list li .n {
+      position: absolute;
+      left: 13px; top: 50%;
+      transform: translateY(-50%);
+      width: 27px; height: 27px;
+      background: var(--navy);
+      color: #fff;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 900;
+    }
+
+    /* ── Tool tag ── */
+    .tool-tag {
+      display: inline-block;
+      background: var(--navy);
+      color: var(--white);
+      border-radius: 6px;
+      padding: 8px 18px;
+      font-size: 16px; font-weight: 700;
+      margin: 5px;
+    }
+    .tool-tag.light {
+      background: var(--white);
+      color: var(--navy);
+      border: 2px solid var(--blue);
+    }
+
+    /* ── Link pill ── */
+    .link-pill {
+      display: inline-block;
+      background: var(--blue-bg);
+      border: 2px solid var(--blue);
+      color: var(--navy);
+      border-radius: 8px;
+      padding: 12px 24px;
+      font-size: 22px; font-weight: 700;
+      margin-top: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── Four-grid ── */
+    .four-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; max-width: 900px; }
+    .grid-item {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .grid-icon {
+      width: 50px; height: 50px;
+      background: var(--navy);
+      border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+    .grid-text { font-size: 21px; font-weight: 700; color: var(--navy); }
+
+    /* ── Org chart ── */
+    .org-chart { display: flex; flex-direction: column; align-items: center; width: 100%; gap: 8px; }
+    .org-box {
+      background: var(--navy);
+      color: var(--white);
+      border-radius: 8px;
+      padding: 10px 30px;
+      font-size: 19px; font-weight: 700;
+      text-align: center;
+    }
+    .org-box.human {
+      background: var(--white);
+      color: var(--navy);
+      border: 2px solid var(--navy);
+      font-size: 17px;
+    }
+    .org-box.center-ai { background: var(--navy); }
+    .org-row { display: flex; gap: 7px; justify-content: center; flex-wrap: wrap; }
+    .org-sub {
+      background: var(--blue-bg);
+      border: 1.5px solid var(--blue);
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 14px; font-weight: 700;
+      color: var(--navy);
+      text-align: center;
+      min-width: 108px;
+    }
+    .org-sub.soon { opacity: 0.55; border-style: dashed; }
+    .org-tool { font-size: 10px; color: var(--blue); margin-top: 4px; font-weight: 600; }
+    .org-arrow { font-size: 18px; color: var(--navy); }
+
+    /* ── Phase pipeline ── */
+    .phases { display: flex; align-items: center; width: 100%; gap: 4px; }
+    .phase-box {
+      background: var(--navy);
+      color: #fff;
+      border-radius: 8px;
+      padding: 15px 8px;
+      text-align: center;
+      font-size: 13px; font-weight: 700;
+      flex: 1;
+      line-height: 1.4;
+    }
+    .phase-arrow { color: var(--navy); font-size: 20px; flex-shrink: 0; }
+
+    /* ── Cycle diagram ── */
+    .cycle { display: flex; align-items: center; gap: 16px; width: 100%; }
+    .cycle-item {
+      background: var(--bg);
+      border: 2px solid var(--blue);
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      flex: 1;
+    }
+    .cycle-item.hi { background: var(--blue-bg); border-color: var(--navy); }
+    .cycle-time  { font-size: 12px; color: var(--blue); font-weight: 700; margin-bottom: 6px; letter-spacing: 1px; }
+    .cycle-title { font-size: 19px; font-weight: 700; color: var(--navy); margin-bottom: 7px; }
+    .cycle-sub   { font-size: 13px; color: var(--text-mid); line-height: 1.5; }
+    .cycle-arrow { font-size: 28px; color: var(--navy); flex-shrink: 0; }
+
+    /* ── Timeline ── */
+    .timeline { list-style: none; width: 100%; max-width: 920px; }
+    .timeline li {
+      display: flex; align-items: center; gap: 18px;
+      padding: 14px 20px;
+      margin-bottom: 9px;
+      background: var(--bg);
+      border-radius: 8px;
+      border-left: 3px solid var(--navy);
+      font-size: 21px; font-weight: 600;
+      color: var(--navy);
+    }
+    .time-badge {
+      background: var(--navy);
+      color: #fff;
+      padding: 5px 14px;
+      border-radius: 4px;
+      font-size: 14px; font-weight: 700;
+      white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* ── Bottom note ── */
+    .bnote {
+      position: absolute;
+      bottom: 32px; left: 80px; right: 80px;
+      font-size: 17px;
+      text-align: center;
+      color: var(--text-mid);
+    }
+
+    /* ── Emphasis ── */
+    .emphasis {
+      font-size: 34px;
+      font-weight: 900;
+      color: var(--navy);
+      text-align: center;
+      margin-top: 18px;
+    }
+
+    /* ── Navigation ── */
+    .nav {
+      display: flex; align-items: center; gap: 22px;
+      margin-top: 16px;
+    }
+    .nav-btn {
+      background: var(--white);
+      border: 1.5px solid #bbc8da;
+      color: var(--navy);
+      padding: 10px 28px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px; font-weight: 600;
+      transition: all 0.18s;
+    }
+    .nav-btn:hover { border-color: var(--navy); background: var(--bg); }
+    .counter { color: #7a8fa6; font-size: 14px; min-width: 60px; text-align: center; }
+  </style>
+</head>
+<body>
+
+<!-- ===== Kawaru ロゴ SVG（公式ファイルそのまま） ===== -->
+<svg style="display:none">
+  <symbol id="kawaru-logo" viewBox="0 0 406 93">
+    <rect x="6.67572e-06" y="13.4815" width="7.93029" height="74.5447" fill="#112D54"/>
+    <path d="M18.2397 52.7235L24.2772 47.5817L57.8911 88.0582L48.3318 88.0582L18.2397 52.7235Z" fill="#72C1D2"/>
+    <path d="M34.8933 49.5514L40.9308 44.4096L77.2278 88.0366L67.4075 88.0262L34.8933 49.5514Z" fill="#72C1D2"/>
+    <rect x="57.1908" y="2.92276" width="7.93029" height="83.5485" transform="rotate(42.3764 57.1908 2.92276)" fill="#112D54"/>
+    <rect x="59.4772" width="7.93029" height="22.2048" fill="#112D54"/>
+    <rect x="44.4096" y="7.9303" width="7.93029" height="22.9978" transform="rotate(-90 44.4096 7.9303)" fill="#112D54"/>
+    <path d="M110.882 61.3999L110.204 47.3281L135.413 20.7649H148.958L126.233 45.2211L119.46 52.4451L110.882 61.3999ZM99.9703 73.4399V20.7649H112.086V73.4399H99.9703ZM136.015 73.4399L117.278 50.4886L125.254 41.8349L150.237 73.4399H136.015ZM181.053 73.4399V65.5386L180.301 63.8079V49.6609C180.301 47.1525 179.523 45.196 177.968 43.7914C176.463 42.3867 174.13 41.6844 170.97 41.6844C168.813 41.6844 166.681 42.0355 164.574 42.7379C162.517 43.39 160.761 44.293 159.306 45.4469L155.092 37.2446C157.299 35.6895 159.958 34.4855 163.069 33.6326C166.179 32.7798 169.339 32.3534 172.55 32.3534C178.721 32.3534 183.512 33.8082 186.923 36.7179C190.334 39.6275 192.04 44.1676 192.04 50.3381V73.4399H181.053ZM168.712 74.0419C165.552 74.0419 162.843 73.5151 160.585 72.4616C158.328 71.358 156.597 69.878 155.393 68.0219C154.189 66.1657 153.587 64.0838 153.587 61.7761C153.587 59.3681 154.164 57.2611 155.318 55.4551C156.522 53.6491 158.403 52.2445 160.962 51.2411C163.52 50.1876 166.856 49.6609 170.97 49.6609H181.731V56.5086H172.249C169.49 56.5086 167.584 56.9601 166.53 57.8631C165.527 58.7661 165.025 59.8949 165.025 61.2494C165.025 62.7544 165.602 63.9584 166.756 64.8614C167.96 65.7142 169.59 66.1406 171.647 66.1406C173.604 66.1406 175.359 65.6891 176.915 64.7861C178.47 63.833 179.599 62.4534 180.301 60.6474L182.107 66.0654C181.254 68.674 179.699 70.6556 177.441 72.0101C175.184 73.3646 172.274 74.0419 168.712 74.0419ZM213.443 73.4399L198.844 32.9554H209.906L222.021 67.7961H216.754L229.396 32.9554H239.329L251.594 67.7961H246.327L258.818 32.9554H269.203L254.529 73.4399H243.166L232.406 43.5656H235.867L224.73 73.4399H213.443ZM300.427 73.4399V65.5386L299.675 63.8079V49.6609C299.675 47.1525 298.897 45.196 297.342 43.7914C295.837 42.3867 293.504 41.6844 290.344 41.6844C288.187 41.6844 286.055 42.0355 283.948 42.7379C281.891 43.39 280.135 44.293 278.68 45.4469L274.466 37.2446C276.674 35.6895 279.332 34.4855 282.443 33.6326C285.553 32.7798 288.714 32.3534 291.924 32.3534C298.095 32.3534 302.886 33.8082 306.297 36.7179C309.708 39.6275 311.414 44.1676 311.414 50.3381V73.4399H300.427ZM288.086 74.0419C284.926 74.0419 282.217 73.5151 279.959 72.4616C277.702 71.358 275.971 69.878 274.767 68.0219C273.563 66.1657 272.961 64.0838 272.961 61.7761C272.961 59.3681 273.538 57.2611 274.692 55.4551C275.896 53.6491 277.777 52.2445 280.336 51.2411C282.894 50.1876 286.23 49.6609 290.344 49.6609H301.105V56.5086H291.623C288.864 56.5086 286.958 56.9601 285.904 57.8631C284.901 58.7661 284.399 59.8949 284.399 61.2494C284.399 62.7544 284.976 63.9584 286.13 64.8614C287.334 65.7142 288.964 66.1406 291.021 66.1406C292.978 66.1406 294.734 65.6891 296.289 64.7861C297.844 63.833 298.973 62.4534 299.675 60.6474L301.481 66.0654C300.628 68.674 299.073 70.6556 296.815 72.0101C294.558 73.3646 291.648 74.0419 288.086 74.0419ZM324.296 73.4399V32.9554H335.508V44.3934L333.928 41.0824C335.132 38.2229 337.063 36.0657 339.722 34.6109C342.381 33.1059 345.617 32.3534 349.429 32.3534V43.1894C348.928 43.1392 348.476 43.1141 348.075 43.1141C347.674 43.064 347.247 43.0389 346.796 43.0389C343.585 43.0389 340.976 43.967 338.97 45.8231C337.013 47.6291 336.035 50.4635 336.035 54.3264V73.4399H324.296ZM376.043 74.0419C372.681 74.0419 369.671 73.3897 367.013 72.0854C364.404 70.781 362.372 68.7995 360.917 66.1406C359.462 63.4316 358.735 59.9952 358.735 55.8314V32.9554H370.474V54.1006C370.474 57.4618 371.176 59.945 372.581 61.5504C374.036 63.1055 376.068 63.8831 378.676 63.8831C380.482 63.8831 382.088 63.5069 383.492 62.7544C384.897 61.9517 386.001 60.7477 386.803 59.1424C387.606 57.4869 388.007 55.43 388.007 52.9719V32.9554H399.746V73.4399H388.609V62.3029L390.641 65.5386C389.287 68.348 387.28 70.48 384.621 71.9349C382.012 73.3395 379.153 74.0419 376.043 74.0419Z" fill="#1B325A"/>
+  </symbol>
+</svg>
+
+<!-- =================== SLIDES =================== -->
+
+<!-- 1 Title -->
+<div class="slide active" id="s1">
+  <div class="logo"><svg width="148" height="34"><use href="#kawaru-logo"/></svg></div>
+  <p class="eyebrow">Threads &amp; Instagram / 健全AI運用ガイド 2026</p>
+  <h1 class="slide-title" style="font-size:50px; max-width:1080px;">
+    <span class="hl">Codex × Claude Code</span>で回す<br>Threads &amp; Instagram 運用
+  </h1>
+  <div class="sep"></div>
+  <p style="font-size:22px; color:var(--text-mid);">公式API＋AIツールで「半自動・健全」に。手順・リンク・ファイルまで</p>
+  <span class="sno">1</span>
+</div>
+
+<!-- 2 悩み -->
+<div class="slide" id="s2">
+  <div class="logo"><svg width="148" height="34"><use href="#kawaru-logo"/></svg></div>
+  <h2 class="slide-title">SNS運用、ぜんぶ手作業で<br>回し切れていますか？</h2>
+  <ul class="bullet-list">
+    <li>毎日の投稿・コメント返信・DM対応が終わらない</li>
+    <li>人を雇うほどではない。でも自分の時間は足りない</li>
+  </ul>
+  <p class="bnote">「人を雇わずに、24時間動く運用チームをソフトだけで組む」が今日のテーマ</p>
+  <span class="sno">2</span>
+</div>
+
+<!-- 3 結論 -->
+<div class="slide" id="s3">
+  <div class="logo"><svg width="148" height="34"><use href="#kawaru-logo"/></svg></div>
+  <p class="eyebrow">結論</p>
+  <h2 class="slide-title sm">役割を3つに分ければ、<br>運用の大半は半自動化できる</h2>
+  <div class="three-col" style="max-width:1080px;">
+    <div class="card accent"><div class="card-label">🧠 頭脳</div><p style="font-size:15px;color:var(--text-mid);margin-top:8px;">Claude Code / Codex<br>日本語で指示する司令塔</p></div>
+    <div class="card accent"><div class="card-label">🦾 手足</div><p style="font-size:15px;color:var(--text-mid);margin-top:8px;">公式API＋MCP<br>実際に投稿・取得する</p></div>
+    <div class="card accent"><div class="card-label">🏭 素材工場</div><p style="font-size:15px;color:var(--text-mid);margin-top:8px;">HeyGen・Runway他<br>動画・画像を作る</p></div>
+  </div>
+  <p class="bnote">大事なのは「全自動で放置」ではなく「危ない操作の手前に人を1枚挟む」</p>
+  <span class="sno">3</span>
+</div>
+
+<!-- 4 組織図 -->
+<div class="slide" id="s4">
+  <div class="logo"><svg width="148" height="34"><use href="#kawaru-logo"/></svg></div>
+  <h2 class="slide-title sm" style="margin-bottom:18px;">AI運用チームの組織図</h2>
+  <div class="org-chart">
+    <div class="org-box human">あなた（日本語で指示・最終承認）</div>
+    <div class="org-arrow">↓</div>
+    <div class="org-box center-ai">司令塔 — Claude Code / Codex</div>
+    <div class="org-arrow">↓</div>
+    <div class="org-row">
+      <div class="org-sub">Threads API<div class="org-tool">投稿・返信・分析</div></div>
+      <div class="org-sub">Instagram API<div class="org-tool">リール/ストーリー・DM</div></div>
+      <div class="org-sub">素材工場<div class="org-tool">HeyGen / Runway / GPT画像</div></div>
+      <div class="org-sub">IG / LINEハーネス<div class="org-tool">コメント→DM→自社商品</div></div>
+      <div class="org-sub">Marketing API<div class="org-tool">広告・分析</div></div>
+    </div>
+  </div>
+  <p class="bnote">頭脳がMCP・APIを通じて各ツールを動かす。あなたは指示と承認に集中</p>
+  <span class="sno">4</span>
+</div>
+
+<!-- 5 土台 Claude Code/Codex -->
+<div class="slide" id="s5">
+  <div class="logo"><svg width="148" height="34"><use href="#kawaru-logo"/></svg></div>
+  <p class="eyebrow">土台 ①</p>
+  <h2 class="slide-title sm">Claude Code / Codex とは</h2>
+  <ul class="bullet-list" style="max-width:980px;">
+    <li>黒い画面で動く「実行できるAIアシスタント」</li>
+    <li>文章を書くだけでなく、投稿・取得まで自分で動く</li>
+  </ul>
+  <p class="bnote">ChatGPT課金中ならCodex、Anthropic課金中ならClaude Code、くらいの感覚でOK</p>
+  <span class="sno">5</span>
+</div>
+
+<!-- 6 MCP -->
+<div class="slide" id="s6">
+  <div class="logo"><svg width="148" height="34"><use href="#kawaru-logo"/></svg></div>
+  <p class="eyebrow">土台 ②</p>
+  <h2 class="slide-title sm">MCP — AIと外部サービスをつなぐ規格</h2>
+  <div class="card accent" style="max-width:760px;padding:24px 30px;margin-bottom:18px;">
+    <div style="font-size:26px;font-weight:900;color:var(--navy);">"AIにとってのUSB-C"</div>
+    <div style="font-size:16px;color:var(--text-mid);margin-top:8px;">一度つなげば、同じ規格で何でも挿せる</div>
+  </div>
+  <p style="font-size:19px;color:var(--text-mid);max-width:920px;text-align:center;">SNSツールがMCPに対応していれば、<span class="hl-navy">コードを書かずに日本語で操作</span>できる</p>
+  <p class="bnote">LINEハーネスも導入時に「MCP設定」を有効化でき、Claude Codeから操作できる</p>
+  <span class="sno">6</span>
+</div>
+
+<!-- 7 定期実行 -->
+<div class="slide" id="s7">
+  <div class="logo"><svg width="148" height="34"><use href="#kawaru-logo"/></svg></div>
+  <p class="eyebrow">土台 ③</p>
+  <h2 class="slide-title sm">定期実行 — 放置運用の土台</h2>
+  <ul class="step-list" style="max-width:1000px;">
+    <li><span class="n">1</span>Claude Code は <span class="hl">/loop</span>・Routines・Desktopタスクで定期実行</li>
+    <li><span class="n">2</span>Codex は App の <span class="hl">Automations</span>（cron構文に対応）</li>
+    <li><span class="n">3</span>例: 「平日朝9時に投稿案を3本」「夜にコメントを分析」</li>
+  </ul>
+  <p class="bnote">毎日の定型作業を時間で自動起動。あとは出てきた案を確認するだけ</p>
+  <span class="sno">7</span>
+</div>
+
+<!-- 8 Threads 章扉 -->
+<div class="slide" id="s8">
+  <div class="logo"><svg width="148" height="34"><use href="#kawaru-logo"/></svg></div>
+  <p class="eyebrow">PART 1</p>
+  <h2 class="slide-title">Threads 編<br><span class="hl">API取得 → 自動投稿 → 自動リプ</span></h2>
+  <div class="sep"></div>
+  <p style="font-size:21px;color:var(--text-mid);">Threadsは公式APIで自動投稿・返信管理まで正規にサポート（✅）</p>
+  <span class="sno">8</span>
+</div>
+
+<!-- 9 Threads APIキー -->
+<div class="slide" id="s9">
+  <div class="logo"><svg width="148" height="34"><use href="#kawaru-logo"/></svg></div>
+  <h2 class="slide-title sm">Threads APIキー取得の流れ</h2>
+  <ul class="step-list" style="max-width:1040px;">
+    <li><span class="n">1</span>Meta開発者アカウントを作成</li>
+    <li><span class="n">2</span>アプリ作成時にユースケース「Threads」を選択</li>
+    <li><span class="n">3</span>OAuthでトークン取得（短期1時間／長期60日・更新可）</li>
+    <li><span class="n">4</span>権限: 投稿は threads_basic ＋ threads_content_publish</li>
+  </ul>
+  <p class="bnote">本番利用にはMeta Business認証や書類提出が要ることも。時間に余裕を（⚠️ 伝聞）</p>
+  <span class="sno">9</span>
+</div>
+
+<!-- 10 Threads 自動投稿 -->
+<div class="slide" id="s10">
+  <div class="logo"><svg width="148" height="34"><use href="#kawaru-logo"/></svg></div>
+  <h2 class="slide-title sm">自動投稿は「2ステップ」</h2>
+  <div class="phases" style="max-width:820px;margin-bottom:22px;">
+    <div class="phase-box">① コンテナ作成<br>/threads</div>
+    <div class="phase-arrow">→</div>
+    <div class="phase-box">② 公開<br>/threads_publish</div>
+  </div>
+  <div class="three-col" style="max-width:980px;">
+    <div class="card"><div class="card-label">投稿タイプ</div><p style="font-size:14px;color:var(--text-mid);margin-top:6px;">テキスト/画像/動画/カルーセル</p></div>
+    <div class="card"><div class="card-label">テキスト</div><p style="font-size:14px;color:var(--text-mid);margin-top:6px;">最大500文字</p></div>
+    <div class="card accent"><div class="card-label">1日の上限</div><p style="font-size:14px;color:var(--text-mid);margin-top:6px;">投稿250 / 返信1,000（🔶）</p></div>
+  </div>
+  <p class="bnote">レート上限が事実上のスパム防止ガード。上限いっぱいまで投げない</p>
+  <span class="sno">10</span>
+</div>
+
+<!-- 11 Threads 自動リプ・リサーチ -->
+<div class="slide" id="s11">
+  <div class="logo"><svg width="148" height="34"><use href="#kawaru-logo"/></svg></div>
+  <h2 class="slide-title sm">自動リプ＆リサーチ</h2>
+  <div class="two-col" style="max-width:1000px;">
+    <div class="card accent" style="text-align:left;">
+      <div class="card-label" style="color:var(--blue);">返信管理</div>
+      <p style="font-size:15px;color:var(--navy);line-height:1.9;margin-top:8px;">・返信範囲の制御 / 非表示<br>・承認制（pending_replies）<br>・メンション→AI返信案→API投稿</p>
+    </div>
+    <div class="card accent" style="text-align:left;">
+      <div class="card-label" style="color:var(--blue);">リサーチ</div>
+      <p style="font-size:15px;color:var(--navy);line-height:1.9;margin-top:8px;">・インサイトで「伸びた型」抽出<br>・競合の傾向まとめ<br>・明日の投稿案を10本</p>
+    </div>
+  </div>
+  <p class="bnote">大量無差別の自動返信は非推奨。品質チェックを挟んで「質」を守る</p>
+  <span class="sno">11</span>
+</div>
+
+<!-- 12 Instagram 章扉 -->
+<div class="slide" id="s12">
+  <div class="logo"><svg width="148" height="34"><use href="#kawaru-logo"/></svg></div>
+  <p class="eyebrow">PART 2</p>
+  <h2 class="slide-title">Instagram 編<br><span class="hl">素材生成 → 公開 → 導線</span></h2>
+  <div class="sep"></div>
+  <p style="font-size:21px;color:var(--text-mid);">AIで素材を作り、公式APIで公開、ハーネスで自社商品へつなぐ</p>
+  <span class="sno">12</span>
+</div>
+
+<!-- 13 素材工場 -->
+<div class="slide" id="s13">
+  <div class="logo"><svg width="148" height="34"><use href="#kawaru-logo"/></svg></div>
+  <h2 class="slide-title sm">素材を「AIで作る」道具たち</h2>
+  <div class="four-grid" style="max-width:1040px;">
+    <div class="grid-item"><div class="grid-icon">🧑‍💼</div><div class="grid-text">HeyGen<br><span style="font-size:13px;color:var(--text-mid);font-weight:600;">台本→喋るアバター動画</span></div></div>
+    <div class="grid-item"><div class="grid-icon">🎬</div><div class="grid-text">Runway / Pika / Higgsfield<br><span style="font-size:13px;color:var(--text-mid);font-weight:600;">AI動画・演出カット</span></div></div>
+    <div class="grid-item"><div class="grid-icon">🧩</div><div class="grid-text">Remotion / HyperFrames<br><span style="font-size:13px;color:var(--text-mid);font-weight:600;">コードで動画を量産</span></div></div>
+    <div class="grid-item"><div class="grid-icon">🖼️</div><div class="grid-text">gpt-image-1<br><span style="font-size:13px;color:var(--text-mid);font-weight:600;">ストーリー画像・サムネ</span></div></div>
+  </div>
+  <p class="bnote">「喋る動画＝HeyGen」「動く景色＝Runway系」「定型量産＝Remotion」で使い分け</p>
+  <span class="sno">13</span>
+</div>
+
+<!-- 14 API公開 -->
+<div class="slide" id="s14">
+  <div class="logo"><svg width="148" height="34"><use href="#kawaru-logo"/></svg></div>
+  <h2 class="slide-title sm">リール・ストーリーをAPIで公開</h2>
+  <ul class="bullet-list" style="max-width:960px;">
+    <li>前提: プロアカウント（ビジネス/クリエイター）が必須</li>
+    <li>リール = media_type:REELS ／ ストーリー = STORIES</li>
+  </ul>
+  <p class="bnote">公開はコンテナ作成→publishの2ステップ。1日100件まで（🔶 要再確認）</p>
+  <span class="sno">14</span>
+</div>
+
+<!-- 15 IGハーネス -->
+<div class="slide" id="s15">
+  <div class="logo"><svg width="148" height="34"><use href="#kawaru-logo"/></svg></div>
+  <p class="eyebrow">IGハーネス（The Harness・🔶）</p>
+  <h2 class="slide-title sm">コメント → 自動DM を無料で組む</h2>
+  <ul class="bullet-list" style="max-width:980px;">
+    <li>キーワードをコメント → 自動で特典・予約・商品DM</li>
+    <li>フォロー条件で配布 → フォロワーと見込み客を同時に</li>
+  </ul>
+  <p class="bnote">Cloudflare＋R2の無料枠で運用（カード登録は要）。出典は提供者の公開動画</p>
+  <span class="sno">15</span>
+</div>
+
+<!-- 16 IGハーネス 導入フロー -->
+<div class="slide" id="s16">
+  <div class="logo"><svg width="148" height="34"><use href="#kawaru-logo"/></svg></div>
+  <h2 class="slide-title sm">IGハーネス 導入の要点</h2>
+  <ul class="step-list" style="max-width:1040px;">
+    <li><span class="n">1</span>Cloudflare＋R2有効化、Node.jsを用意（3点）</li>
+    <li><span class="n">2</span>Meta開発者→アプリ作成（名前にIG/Instagram禁止）</li>
+    <li><span class="n">3</span>プロアカウント化＋テスター承認＋トークン設定</li>
+    <li><span class="n">4</span>規約3点URLを用意してアプリを「公開」→キャンペーン作成</li>
+  </ul>
+  <p class="bnote">未公開だとテスター以外に届かない。公開設定の忘れに注意</p>
+  <span class="sno">16</span>
+</div>
+
+<!-- 17 LINEハーネス -->
+<div class="slide" id="s17">
+  <div class="logo"><svg width="148" height="34"><use href="#kawaru-logo"/></svg></div>
+  <p class="eyebrow">LINEハーネス（The Harness・🔶）</p>
+  <h2 class="slide-title sm">集めた見込み客を「自社商品」へ</h2>
+  <div class="four-grid" style="max-width:1000px;">
+    <div class="grid-item"><div class="grid-icon">📩</div><div class="grid-text">ステップ配信<br><span style="font-size:13px;color:var(--text-mid);font-weight:600;">友だち追加→順送り</span></div></div>
+    <div class="grid-item"><div class="grid-icon">🏷️</div><div class="grid-text">タグ / セグメント配信<br><span style="font-size:13px;color:var(--text-mid);font-weight:600;">条件で絞って配信</span></div></div>
+    <div class="grid-item"><div class="grid-icon">📝</div><div class="grid-text">フォーム<br><span style="font-size:13px;color:var(--text-mid);font-weight:600;">回答→自動タグ→申込</span></div></div>
+    <div class="grid-item"><div class="grid-icon">📊</div><div class="grid-text">広告コンバージョン連携<br><span style="font-size:13px;color:var(--text-mid);font-weight:600;">Meta/X/Google/TikTok</span></div></div>
+  </div>
+  <p class="bnote">導入は約20分（動画内・環境で変動）。基本の使い方ではClaude Codeは不要</p>
+  <span class="sno">17</span>
+</div>
+
+<!-- 18 導線サイクル -->
+<div class="slide" id="s18">
+  <div class="logo"><svg width="148" height="34"><use href="#kawaru-logo"/></svg></div>
+  <h2 class="slide-title sm">集客から商品までの導線</h2>
+  <div class="cycle" style="max-width:1080px;">
+    <div class="cycle-item"><div class="cycle-title">Instagram</div><div class="cycle-sub">投稿・リール<br>コメント→特典DM</div></div>
+    <div class="cycle-arrow">→</div>
+    <div class="cycle-item hi"><div class="cycle-title">LINE</div><div class="cycle-sub">友だち追加<br>ステップ配信で関係構築</div></div>
+    <div class="cycle-arrow">→</div>
+    <div class="cycle-item"><div class="cycle-title">自社商品</div><div class="cycle-sub">フォーム申込<br>購入・予約</div></div>
+  </div>
+  <p class="bnote">「見つけてもらう→つながる→案内する」を1本の流れにする</p>
+  <span class="sno">18</span>
+</div>
+
+<!-- 19 分析・広告 -->
+<div class="slide" id="s19">
+  <div class="logo"><svg width="148" height="34"><use href="#kawaru-logo"/></svg></div>
+  <p class="eyebrow">PART 3</p>
+  <h2 class="slide-title sm">分析・広告も「AIで分担」</h2>
+  <div class="two-col" style="max-width:1000px;">
+    <div class="card accent" style="text-align:left;">
+      <div class="card-label" style="color:var(--blue);">Manus（🔶）</div>
+      <p style="font-size:15px;color:var(--navy);line-height:1.9;margin-top:8px;">分析・レポート・素案は現実的<br>自動投稿は規約リスクで非推奨（⚠️）</p>
+    </div>
+    <div class="card accent" style="text-align:left;">
+      <div class="card-label" style="color:var(--blue);">Meta Marketing API</div>
+      <p style="font-size:15px;color:var(--navy);line-height:1.9;margin-top:8px;">広告の作成・最適化・分析<br>Advantage+でAI自動最適化</p>
+    </div>
+  </div>
+  <p class="bnote">素材生成と分析はAI、配信最適化はMetaのML。役割を分けるのがコツ</p>
+  <span class="sno">19</span>
+</div>
+
+<!-- 20 健全運用 -->
+<div class="slide" id="s20">
+  <div class="logo"><svg width="148" height="34"><use href="#kawaru-logo"/></svg></div>
+  <p class="eyebrow">最重要</p>
+  <h2 class="slide-title sm">やっていい / ダメの線引き</h2>
+  <div class="two-col" style="max-width:1060px;">
+    <div class="card" style="border-color:var(--blue);">
+      <div class="card-label" style="color:var(--blue);margin-bottom:6px;">公式APIで OK</div>
+      <ul class="ok-list">
+        <li>投稿の自動公開（上限内）</li>
+        <li>24時間枠内のDM応答</li>
+        <li>広告の自動作成・最適化</li>
+      </ul>
+    </div>
+    <div class="card" style="border-color:#C0506A;">
+      <div class="card-label" style="color:#C0506A;margin-bottom:6px;">規約で NG</div>
+      <ul class="x-list">
+        <li>自動フォロー / 自動いいね</li>
+        <li>API外のスクレイピング</li>
+        <li>エンゲージメント水増し</li>
+      </ul>
+    </div>
+  </div>
+  <p class="bnote">フォロー必須の特典配布はグレー。最新規約を確認し、過度な誘導は避ける</p>
+  <span class="sno">20</span>
+</div>
+
+<!-- 21 使い方 -->
+<div class="slide" id="s21">
+  <div class="logo"><svg width="148" height="34"><use href="#kawaru-logo"/></svg></div>
+  <h2 class="slide-title sm">使い方は「こう頼むだけ」</h2>
+  <ul class="timeline" style="max-width:1040px;">
+    <li><span class="time-badge">ネタ出し</span>伸びた投稿の共通点を分析して、投稿案を5本書いて</li>
+    <li><span class="time-badge">素材</span>この台本でHeyGenのアバター動画を1本作って</li>
+    <li><span class="time-badge">分析</span>先週のインサイトから来週やること3つを箇条書きで</li>
+  </ul>
+  <p class="bnote">最初は必ず「保存するだけ・公開しない」で頼んで、質を確かめてから広げる</p>
+  <span class="sno">21</span>
+</div>
+
+<!-- 22 安全設計 -->
+<div class="slide" id="s22">
+  <div class="logo"><svg width="148" height="34"><use href="#kawaru-logo"/></svg></div>
+  <p class="eyebrow">健全運用の核</p>
+  <h2 class="slide-title sm">「公開の手前で止める」を仕組み化</h2>
+  <ul class="bullet-list" style="max-width:980px;">
+    <li>生成・下書きまでAI、公開・課金・一斉DMは人が承認</li>
+    <li>権限ルール／承認モード／フックで“止める”を強制</li>
+  </ul>
+  <p class="bnote">外部コメント・DMにはインジェクション対策も。最小権限＋確認の多層防御で</p>
+  <span class="sno">22</span>
+</div>
+
+<!-- 23 チェックリスト -->
+<div class="slide" id="s23">
+  <div class="logo"><svg width="148" height="34"><use href="#kawaru-logo"/></svg></div>
+  <h2 class="slide-title sm">導入前チェックリスト</h2>
+  <ul class="check-list" style="max-width:1000px;">
+    <li>Instagramをプロアカウントに切替済み</li>
+    <li>Meta開発者アカウント＋必要トークン取得</li>
+    <li>規約3点URL（プライバシー/削除手順/利用規約）を用意</li>
+    <li>.env を作成し .gitignore で除外（キーは直書きしない）</li>
+    <li>「公開の手前で止める」権限設定 or フックを入れた</li>
+  </ul>
+  <span class="sno">23</span>
+</div>
+
+<!-- 24 未確認の正し方 -->
+<div class="slide" id="s24">
+  <div class="logo"><svg width="148" height="34"><use href="#kawaru-logo"/></svg></div>
+  <p class="eyebrow">正直に</p>
+  <h2 class="slide-title sm">名前・数値は「最新を公式で確認」</h2>
+  <ul class="bullet-list" style="max-width:1000px;">
+    <li>GPT Image 2.0 → 確実なのは gpt-image-1</li>
+    <li>Hyperframe → HyperFrames（HeyGen製）／ Runway は Gen-4.5</li>
+  </ul>
+  <p class="bnote">価格・レート上限・規約は変わる。撮影前に必ず一次情報で最終確認</p>
+  <span class="sno">24</span>
+</div>
+
+<!-- 25 特典 -->
+<div class="slide" id="s25">
+  <div class="logo"><svg width="148" height="34"><use href="#kawaru-logo"/></svg></div>
+  <p class="eyebrow">特典</p>
+  <h2 class="slide-title sm">この内容を“資料ごと”配布します</h2>
+  <ul class="bullet-list" style="max-width:940px;">
+    <li>手順・必要リンク・設定ファイル雛形を1つに</li>
+    <li>約5万字の解説資料（公開GitHub）</li>
+  </ul>
+  <a class="link-pill">🎁 github.com/fuuuuuuma/claude-codex-threads-instagram-ja</a>
+  <p class="bnote">受け取って、自分のSNS運用を“半自動”にしてみてください</p>
+  <span class="sno">25</span>
+</div>
+
+<!-- 26 まとめ -->
+<div class="slide" id="s26">
+  <div class="logo"><svg width="148" height="34"><use href="#kawaru-logo"/></svg></div>
+  <h2 class="slide-title" style="margin-bottom:18px;">まとめ</h2>
+  <ul class="check-list" style="max-width:900px;">
+    <li>頭脳（AI）・手足（API/MCP）・素材工場（AIツール）で分業</li>
+    <li>Threadsは公式APIで自動投稿・返信まで正規にOK</li>
+    <li>Instagramは素材生成→API公開→ハーネスで導線</li>
+    <li>「全自動」より「半自動＋人の承認」が健全で安全</li>
+  </ul>
+  <div class="sep" style="margin-top:20px;"></div>
+  <div class="emphasis">AIに任せるほど、最後の“人の確認”が効く。</div>
+  <p class="bnote">感想・質問はコメントへ。チャンネル登録もお願いします。</p>
+  <span class="sno">26</span>
+</div>
+
+<!-- =================== NAVIGATION =================== -->
+<div class="nav">
+  <button class="nav-btn" onclick="go(-1)">← 前へ</button>
+  <span class="counter" id="ctr">1 / 26</span>
+  <button class="nav-btn" onclick="go(1)">次へ →</button>
+</div>
+
+<script>
+  let cur = 0;
+  const slides = document.querySelectorAll('.slide');
+  const total  = slides.length;
+
+  function showSlide(n) {
+    slides.forEach(s => s.classList.remove('active'));
+    cur = ((n % total) + total) % total;
+    slides[cur].classList.add('active');
+    document.getElementById('ctr').textContent = (cur + 1) + ' / ' + total;
+  }
+
+  function go(dir) { showSlide(cur + dir); }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight','ArrowDown',' '].includes(e.key)) { e.preventDefault(); go(1);  }
+    if (['ArrowLeft','ArrowUp'].includes(e.key))        { e.preventDefault(); go(-1); }
+  });
+
+  showSlide(0);
+</script>
+</body>
+</html>
